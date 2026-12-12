@@ -3,6 +3,8 @@ import { TypeOrmModuleAsyncOptions } from '@nestjs/typeorm'
 import dotenv from 'dotenv'
 import { DataSource, DataSourceOptions } from 'typeorm'
 import { User } from '../user/entities/user.entity'
+import { RefreshToken } from '../auth/entities/refresh-token.entity'
+import { EmailVerificationChallenge } from '../auth/entities/email-verification-challenge.entity'
 
 dotenv.config()
 
@@ -31,7 +33,7 @@ export const dataSourceOptions: DataSourceOptions = {
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     entities: [
-        User
+        User,RefreshToken,EmailVerificationChallenge
     ],
     synchronize: false,
     migrations: ['dist/db/migrations/*.js']
