@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException, 
 import { InjectRepository } from '@nestjs/typeorm';
 import { EmailVerificationChallenge, VerificationPurpose } from './entities/email-verification-challenge.entity';
 import { RefreshToken } from './entities/refresh-token.entity';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, IsNull, Repository } from 'typeorm';
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import { User } from '../user/entities/user.entity';
 import {JwtService} from '@nestjs/jwt'
@@ -15,6 +15,8 @@ import { CreateUserDto } from '../user/dto/create-user.dto';
 import { ResendVerifyDTO } from './dto/resend-verify.dto';
 import { VerifyRegDTO } from './dto/verify-reg.dto';
 import { MailProducer } from '../mail/mail.producer';
+import { ForgotPasswordDTO } from './dto/forgot-pasword.dto';
+import { ResetPasswordDTO } from './dto/reset-password.dto';
 
 
 @Injectable()
@@ -371,5 +373,77 @@ export class AuthService {
     async verifyEmailChange(userId:string, code:string){
         await this.verifyChallenge(userId,VerificationPurpose.EMAIL_CHANGE,code)
         return this.userService.findProfile(userId)
+    }
+
+    async forgotPassword(dto:ForgotPasswordDTO){
+        const email = dto.email.trim().toLowerCase()
+        const user = await this.userService.findByEmail(email)
+        if(!user) return {
+            msg: "If an account exists, an email has been sent"
+        }
+        try {
+            return this.issueChallenge(user.id,VerificationPurpose.PASSWORD_RESET)
+        } catch (error) {
+            throw error
+        }
+        
+    }
+
+    async resetPassword(dto:ResetPasswordDTO){
+        const email = dto.email.trim().toLowerCase()
+        const secret = this.configService.getOrThrow<string>('EMAIL_SECRET')
+        const passHash =  bcrypt.hashSync(dto.password,12)
+
+        const result = await this.dataSource.transaction(async(manager) => {
+            const userRepo = manager.getRepository(User)
+            const challengeRepo = manager.getRepository(EmailVerificationChallenge)
+            const refreshTokenRepo = manager.getRepository(RefreshToken)
+
+            const user = await userRepo
+                    .createQueryBuilder('u')
+                    .setLock('pessimistic_write')
+                    .where('u.email = :email', {email})
+                    .getOne();
+
+            if(!user) return {ok:false as const}
+
+            const challenge = await challengeRepo   
+                    .createQueryBuilder('c')
+                    .setLock('pessimistic_write')
+                    .where('c.userId = :userId', {userId:user.id})
+                    .andWhere('c.purpose = :purpose', {purpose: VerificationPurpose.PASSWORD_RESET})
+                    .andWhere('c.consumedAt IS NULL')
+                    .orderBy('c.createdAt', 'DESC')
+                    .getOne()
+            
+                if(!challenge || challenge.expiresAt.getTime() <= Date.now() || challenge.attempts > 5){
+                    return {ok:false as const}
+                }
+
+                const submittedHash = hashVerificationCode(user.id,challenge.id,dto.code,secret)
+
+
+                if(!matchesVerificationCode(submittedHash,challenge.codeHash)){
+                    challenge.attempts += 1
+                    if(challenge.attempts > 5){
+                        challenge.consumedAt = new Date()
+                    }
+                    await challengeRepo.save(challenge)
+                    return {ok:false as const}
+                }
+                challenge.consumedAt = new Date()
+                user.password = passHash
+                await challengeRepo.save(challenge)
+                await userRepo.save(user)
+
+                await refreshTokenRepo.update({
+                    userId:user.id, revokedAt: IsNull()
+                },{revokedAt: new Date()})
+
+                return {ok:true as const}
+        })
+
+        if(!result.ok) throw new BadRequestException('Invalid or expired password request code')
+            return {msg: "Password reset successful"}
     }
 }

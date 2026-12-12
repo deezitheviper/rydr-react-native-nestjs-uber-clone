@@ -7,6 +7,8 @@ import { ResendVerifyDTO } from './dto/resend-verify.dto';
 import { VerifyRegDTO } from './dto/verify-reg.dto';
 import { ChangeEmailDTO } from './dto/change-email.dto';
 import { VerifyEmailChangeDTO } from './dto/verify-email-change.dto';
+import { ForgotPasswordDTO } from './dto/forgot-pasword.dto';
+import { ResetPasswordDTO } from './dto/reset-password.dto';
 
 
 interface AuthenticatedRequest {
@@ -51,4 +53,13 @@ export class AuthController {
         return this.authService.verifyEmailChange(req.user.id,dto.code)
     }
 
+    @Post('forgot-password')
+    forgotPassword(@Body() dto:ForgotPasswordDTO){
+        return this.authService.forgotPassword(dto)
+    }
+
+    @Post('reset-password')
+    resetPassword(@Body() dto:ResetPasswordDTO){
+        return this.authService.resetPassword(dto)
+    }
 }
