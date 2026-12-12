@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EmailVerificationChallenge, VerificationPurpose } from './entities/email-verification-challenge.entity';
 import { RefreshToken } from './entities/refresh-token.entity';
@@ -356,5 +356,20 @@ export class AuthService {
         } catch (error) {
             throw error
         }
+    }
+
+    async requestEmailChange(userId:string, email:string){
+        const normalizedEmail = email.trim().toLowerCase();
+        const user = await this.userService.findByEmail(normalizedEmail)
+        if(user && user.id !== userId){
+            throw new ConflictException('Email already in use')
+        }
+        
+        return this.issueChallenge(userId, VerificationPurpose.EMAIL_CHANGE, normalizedEmail)
+    }
+
+    async verifyEmailChange(userId:string, code:string){
+        await this.verifyChallenge(userId,VerificationPurpose.EMAIL_CHANGE,code)
+        return this.userService.findProfile(userId)
     }
 }

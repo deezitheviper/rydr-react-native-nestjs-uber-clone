@@ -5,6 +5,8 @@ import { User } from '../user/entities/user.entity';
 import { CreateUserDto } from '../user/dto/create-user.dto';
 import { ResendVerifyDTO } from './dto/resend-verify.dto';
 import { VerifyRegDTO } from './dto/verify-reg.dto';
+import { ChangeEmailDTO } from './dto/change-email.dto';
+import { VerifyEmailChangeDTO } from './dto/verify-email-change.dto';
 
 
 interface AuthenticatedRequest {
@@ -38,5 +40,15 @@ export class AuthController {
     verifyReg(@Body() dto:VerifyRegDTO){
         return this.authService.verifyReg(dto)
     }
-    
+
+    @Post('email-change')
+    requestEmailChange(@Body() dto:ChangeEmailDTO, @Req() req:AuthenticatedRequest){
+        return this.authService.requestEmailChange(req.user.id,dto.email)
+    }
+
+    @Post('email-change/verify')
+    verifyEmailChange(@Body() dto: VerifyEmailChangeDTO, @Req() req:AuthenticatedRequest){
+        return this.authService.verifyEmailChange(req.user.id,dto.code)
+    }
+
 }
