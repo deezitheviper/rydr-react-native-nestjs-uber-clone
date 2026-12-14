@@ -40,7 +40,7 @@ const Signup = () => {
         const {confirmPassword,...otherData} = data
         try {
             const res = await mutation.mutateAsync(otherData)
-            router.push({pathname:'/(auth)/verify-email',params:{email:res.data.email}})
+            router.replace({pathname:'/(auth)/verify-email',params:{email:res.data.email}})
         } catch (error:any) {
             console.log(error.response,error.config)
             const msg = getErrorMessage(error)

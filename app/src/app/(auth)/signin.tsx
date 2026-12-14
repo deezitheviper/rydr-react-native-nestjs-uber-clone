@@ -5,10 +5,14 @@ import OAuth from '@/components/GAuth'
 import { icons, images } from '@/constants'
 import { signinSchema, SigninType } from '@/schema/auth.schema'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from 'expo-router'
+import { Link, router } from 'expo-router'
 import { Controller, useForm } from 'react-hook-form'
-import { View, Text, ScrollView, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, Image } from 'react-native'
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Image } from 'react-native'
 import { useMutation } from '@tanstack/react-query'
+import api from '@/services/api'
+import getErrorMessage from '@/utils/getErrorMessage'
+import { useState } from 'react'
+import ErrorDialog from '@/components/ErrorDialog'
 
 const Signin = () => {
 
@@ -20,16 +24,23 @@ const Signin = () => {
           }
       })
 
+      const [error, setError] = useState({
+        visible:false,
+        message:""
+      })
+
       const mutation = useMutation({
           mutationFn: async (data:SigninType) => {
-              console.log(data)
+              return api.post('auth/login', data)
           }
       })
       const signin = async (data:SigninType) => {
           try {
               await mutation.mutateAsync(data)
-          } catch (error) {
-              console.log(error)
+              router.replace('/(tabs)')
+          } catch (error:any) {
+                const msg = getErrorMessage(error)
+                setError({message:msg,visible:true})
           }
       }
       
@@ -38,7 +49,7 @@ const Signin = () => {
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
             >
-        <TouchableWithoutFeedback>
+
         <ScrollView 
         className="flex-1 bg-white"
         contentContainerClassName="pb-40"
@@ -114,7 +125,12 @@ const Signin = () => {
             </View>
 
         </ScrollView>
-        </TouchableWithoutFeedback>
+  
+  <ErrorDialog
+    visible={error.visible}
+    message={error.message}
+    onClose={() => setError({message:"", visible:false})}
+/>
                     </KeyboardAvoidingView>
   )
 }

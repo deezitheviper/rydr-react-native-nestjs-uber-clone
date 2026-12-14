@@ -307,7 +307,7 @@ export class AuthService {
         if(!user) throw new NotFoundException('Invalid Credentials')
         const passMatched = bcrypt.compareSync(pass,user.password)
         if(!passMatched) throw new UnauthorizedException('Invalid Credentials')
-        
+   
         const {password, ...result} = user
         return result
     }
