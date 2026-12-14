@@ -38,7 +38,7 @@ const OAuth = () => {
               const res = await api.post('/auth/google', {idToken})
               const {accessToken, refreshToken} = res.data
               await saveTokens(accessToken, refreshToken)
-              router.replace('/(tabs)')
+              router.replace('/(tabs)/home')
           } catch (error:any) {
             console.log(error)
               if (error?.code === statusCodes.IN_PROGRESS) {

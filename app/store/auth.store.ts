@@ -2,6 +2,7 @@ import { User } from "@/types/type";
 import {create} from 'zustand';
 import api, { setAuthExpiredHandler } from '@/services/api'
 import { clearTokens, getAccessToken, getRefreshToken } from "@/libs/auth-storage";
+import getErrorMessage from "@/utils/getErrorMessage";
 
 interface AuthState{
     isAuthenticated: boolean;
@@ -32,6 +33,7 @@ const useAuthStore = create<AuthState>((set) => ({
             const [accessToken, refreshToken] = await Promise.all([
                 getAccessToken(),getRefreshToken()
             ])
+      
             if(!accessToken && !refreshToken){
                 set({user:null, isAuthenticated:false})
                 return
@@ -39,7 +41,7 @@ const useAuthStore = create<AuthState>((set) => ({
             const res = await api.get('auth/profile')
             set({user:res.data,isAuthenticated:true})
         } catch (error) {
-            console.log(error)
+            console.log(getErrorMessage(error))
             set({user:null, isAuthenticated:false})
         }finally{
             set({loading:false})

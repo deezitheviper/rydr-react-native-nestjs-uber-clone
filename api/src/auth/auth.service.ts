@@ -497,4 +497,8 @@ export class AuthService {
         if(!result.ok) throw new BadRequestException('Invalid or expired password request code')
             return {msg: "Password reset successful"}
     }
+
+    getProfile(userId:string){
+        return this.userService.findProfile(userId)
+    }
 }

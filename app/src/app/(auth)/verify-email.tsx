@@ -164,7 +164,7 @@ const VerifyEmail = () => {
                 setStatus('success')
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
                 setTimeout(
-                    () => router.replace('/(tabs)'), 800
+                    () => router.replace('/(tabs)/home'), 800
                 )
             }catch(error){
                 setStatus('error')

@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './local-auth.guard';
 import { User } from '../user/entities/user.entity';
@@ -9,6 +9,7 @@ import { ChangeEmailDTO } from './dto/change-email.dto';
 import { VerifyEmailChangeDTO } from './dto/verify-email-change.dto';
 import { ForgotPasswordDTO } from './dto/forgot-pasword.dto';
 import { ResetPasswordDTO } from './dto/reset-password.dto';
+import { JwtAuthGuard } from './jwt-auth.guard';
 
 
 interface AuthenticatedRequest {
@@ -72,4 +73,13 @@ export class AuthController {
     resetPassword(@Body() dto:ResetPasswordDTO){
         return this.authService.resetPassword(dto)
     }
+
+    @UseGuards(JwtAuthGuard)
+    @Get('profile')
+    getProfile(@Req() req:AuthenticatedRequest){
+        return this.authService.getProfile(req.user.id)
+    }
 }
+
+
+

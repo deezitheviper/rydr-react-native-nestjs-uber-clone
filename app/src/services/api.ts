@@ -19,7 +19,7 @@ export const setAuthExpiredHandler = (handler:() => void): void => {
 
 api.interceptors.request.use(
     async(config) => {
-        const token = getAccessToken()
+        const token = await getAccessToken()
         if(token) {
             config.headers.Authorization = `Bearer ${token}`
         }
@@ -47,6 +47,7 @@ api.interceptors.response.use(
         }
         try {
             if(!refreshPromise){
+                
                 refreshPromise =  axios.post(
                     `${api.defaults.baseURL}/auth/refresh`, {refreshToken:storedToken}
                 ).then(async ({data}) => {

@@ -44,7 +44,7 @@ const Signin = () => {
               const {accessToken, refreshToken} = res.data
               await saveTokens(accessToken,refreshToken)
               await getProfile()
-              router.replace('/(tabs)')
+              router.replace('/(tabs)/home')
           } catch (error:any) {
                 const msg = getErrorMessage(error)
                 setError({message:msg,visible:true})
