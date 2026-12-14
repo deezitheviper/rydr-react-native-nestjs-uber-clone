@@ -13,8 +13,12 @@ import api from '@/services/api'
 import getErrorMessage from '@/utils/getErrorMessage'
 import { useState } from 'react'
 import ErrorDialog from '@/components/ErrorDialog'
+import { saveTokens } from '@/libs/auth-storage'
+import useAuthStore from '../../../store/auth.store'
 
 const Signin = () => {
+
+     const getProfile = useAuthStore(state => state.fetchUser)
 
       const {control, handleSubmit, formState:{errors}} = useForm<SigninType>({
           resolver: zodResolver(signinSchema),
@@ -36,7 +40,10 @@ const Signin = () => {
       })
       const signin = async (data:SigninType) => {
           try {
-              await mutation.mutateAsync(data)
+              const res = await mutation.mutateAsync(data)
+              const {accessToken, refreshToken} = res.data
+              await saveTokens(accessToken,refreshToken)
+              await getProfile()
               router.replace('/(tabs)')
           } catch (error:any) {
                 const msg = getErrorMessage(error)

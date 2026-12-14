@@ -5,6 +5,8 @@ import { useState } from 'react'
 import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin'
 import ErrorDialog from './ErrorDialog'
 import api from '@/services/api'
+import { saveTokens } from '@/libs/auth-storage'
+import { router } from 'expo-router'
 
 
 const OAuth = () => {
@@ -34,7 +36,8 @@ const OAuth = () => {
   
               const res = await api.post('/auth/google', {idToken})
               const {accessToken, refreshToken} = res.data
-  
+              await saveTokens(accessToken, refreshToken)
+              router.replace('/(tabs)')
           } catch (error:any) {
               if (error?.code === statusCodes.IN_PROGRESS) {
                   return;
