@@ -26,7 +26,7 @@
     },
     "plugins": [
       "expo-router",
-       [
+      [
         "@react-native-google-signin/google-signin",
         {
           "iosUrlScheme": "com.googleusercontent.apps.167804377297-ea9rishjq0o4jstvdu6clq5k7bn4tf8o"
@@ -37,13 +37,24 @@
         {
           "backgroundColor": "#ffffff",
           "image": "./src/assets/images/splash.png",
-          "imageWidth": 76
+          "resizeMode": "cover",
+          "enableFullScreenImage_legacy": true
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "7b56a1dc-b00a-495d-9016-d71fd17c442f"
+      }
     }
   }
 }

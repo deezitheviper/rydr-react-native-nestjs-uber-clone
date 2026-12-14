@@ -38,6 +38,11 @@ export class AuthController {
         return this.authService.register(dto)
     }
 
+    @Post('google')
+    googleSignin(@Body('idToken') idToken:string){
+        return this.authService.googleSignin(idToken)
+    }
+
     @Post('resend-verification')
     resendVerification(@Body() dto:ResendVerifyDTO){
         return this.authService.resendVerify(dto)

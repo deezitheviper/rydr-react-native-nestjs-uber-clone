@@ -2,7 +2,7 @@ import { ConflictException, Injectable, InternalServerErrorException, NotFoundEx
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { User } from './entities/user.entity';
+import { AuthProvider, User } from './entities/user.entity';
 import { Repository } from 'typeorm';
 import bcrypt from 'bcryptjs'
 import { UpdateProfileDTO } from './dto/update-profile.dto';
@@ -34,6 +34,9 @@ export class UserService {
     }
   }
 
+  saveUser(user: User) : Promise<User> {
+    return this.userRepo.save(user);
+  }
   findAll() {
     return this.userRepo.find({order:{createdAt: "DESC"}});
   }
@@ -43,6 +46,9 @@ export class UserService {
   }
   findByEmail(email:string){
     return this.userRepo.findOneBy({email})
+  }
+  findByGoogleId(id:string){
+    return this.userRepo.findOne({where:{googleId:id,provider:AuthProvider.GOOGLE}})
   }
 
   async findProfile(id:string):Promise<Partial<User>>{

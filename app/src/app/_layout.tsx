@@ -3,9 +3,12 @@ import { useFonts } from "expo-font";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
 import "../../global.css";
+import useAuthStore from "../../store/auth.store";
 
 
 export default function RootLayout() {
+  const fetchUser = useAuthStore(state => state.fetchUser)
+
   const [fontsLoaded] = useFonts({
     "Jakarta-Bold": require("../assets/fonts/PlusJakartaSans-Bold.ttf"),
     "Jakarta-ExtraBold": require("../assets/fonts/PlusJakartaSans-ExtraBold.ttf"),
@@ -22,9 +25,15 @@ export default function RootLayout() {
     }
   }, [fontsLoaded]);
 
+    useEffect(() => {
+    void fetchUser()
+  },[fetchUser])
+
   if (!fontsLoaded) return null;
 
   const queryClient =  new QueryClient();
+
+
 
   return (
     <QueryClientProvider client={queryClient}> 

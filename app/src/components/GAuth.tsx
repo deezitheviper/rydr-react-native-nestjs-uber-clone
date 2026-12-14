@@ -2,7 +2,8 @@ import { View, Text, Image } from 'react-native'
 import CustomButton from './CustomButton'
 import { icons } from '@/constants'
 import { useState } from 'react'
-import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin'
+import { statusCodes } from '@react-native-google-signin/google-signin'
+import { GoogleSignin } from '@/libs/google-auth'
 import ErrorDialog from './ErrorDialog'
 import api from '@/services/api'
 import { saveTokens } from '@/libs/auth-storage'
@@ -39,6 +40,7 @@ const OAuth = () => {
               await saveTokens(accessToken, refreshToken)
               router.replace('/(tabs)')
           } catch (error:any) {
+            console.log(error)
               if (error?.code === statusCodes.IN_PROGRESS) {
                   return;
               }

@@ -1,6 +1,13 @@
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { RefreshToken } from "../../auth/entities/refresh-token.entity";
 import { EmailVerificationChallenge } from "../../auth/entities/email-verification-challenge.entity";
+
+
+export enum AuthProvider {
+  LOCAL = 'local',
+  GOOGLE = 'google',
+}
+
 
 @Entity('users')
 export class User {
@@ -13,14 +20,21 @@ export class User {
     @Column({unique: true})
     email: string;
 
+    @Index({unique:true})
+    @Column({type:"varchar",nullable:true})
+    googleId: string|null
+
     @Column({default: false})
     isEmailVerified: boolean;
 
     @Column({type:"varchar", nullable:true})
     pendingEmail: string|null;
 
-    @Column()
-    password: string;
+    @Column({type:"enum", enum:AuthProvider, default:AuthProvider.LOCAL})
+    provider: AuthProvider;
+
+    @Column({ type: 'varchar',nullable: true})
+    password: string|null;
 
     @OneToMany(() => RefreshToken, token => token.user)
     refreshTokens: RefreshToken[];

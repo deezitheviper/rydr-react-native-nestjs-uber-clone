@@ -4,7 +4,7 @@ import { EmailVerificationChallenge, VerificationPurpose } from './entities/emai
 import { RefreshToken } from './entities/refresh-token.entity';
 import { DataSource, IsNull, Repository } from 'typeorm';
 import { createHash, randomBytes, randomUUID } from 'crypto';
-import { User } from '../user/entities/user.entity';
+import { AuthProvider, User } from '../user/entities/user.entity';
 import {JwtService} from '@nestjs/jwt'
 import { UserService } from '../user/user.service';
 import bcrypt from 'bcryptjs'
@@ -17,10 +17,13 @@ import { VerifyRegDTO } from './dto/verify-reg.dto';
 import { MailProducer } from '../mail/mail.producer';
 import { ForgotPasswordDTO } from './dto/forgot-pasword.dto';
 import { ResetPasswordDTO } from './dto/reset-password.dto';
+import {OAuth2Client} from 'google-auth-library';
 
 
 @Injectable()
 export class AuthService {
+    private googleClient: OAuth2Client;
+
     constructor(
         @InjectRepository(RefreshToken)
         private refreshTokenRepo: Repository<RefreshToken>,
@@ -28,8 +31,12 @@ export class AuthService {
         private userService: UserService,
         private configService: ConfigService,
         private dataSource:DataSource,
-        private mailProducer: MailProducer
-    ){}
+        private mailProducer: MailProducer,
+    ){
+        this.googleClient = new OAuth2Client(
+            this.configService.getOrThrow<string>('GOOGLE_WEB_CLIENT_ID')
+        );
+    }
 
     private genrateRefreshToken(){
         return randomBytes(64).toString('base64url')
@@ -304,8 +311,8 @@ export class AuthService {
 
     async validateUser(email:string, pass:string){
         const user = await this.userService.findByEmail(email)
-        if(!user) throw new NotFoundException('Invalid Credentials')
-        const passMatched = bcrypt.compareSync(pass,user.password)
+        if(!user || !user.password) throw new NotFoundException('Invalid Credentials')
+        const passMatched = bcrypt.compareSync(pass,user?.password)
         if(!passMatched) throw new UnauthorizedException('Invalid Credentials')
    
         const {password, ...result} = user
@@ -324,6 +331,50 @@ export class AuthService {
         } catch (error) {
             throw error
         }
+    }
+
+    async googleSignin(idToken:string){
+        const ticket = await this.googleClient.verifyIdToken({
+            idToken,
+            audience: this.configService.getOrThrow<string>('GOOGLE_WEB_CLIENT_ID')
+        })
+
+        const payload = ticket.getPayload();
+
+        if(!payload) throw new UnauthorizedException('Invalid Google token')
+
+        if (!payload.email_verified) {
+        throw new UnauthorizedException('Google email is not verified');
+        }
+
+        if(!payload.sub || !payload.email) throw new UnauthorizedException('Google token missing required information')
+        
+        let user = await this.userService.findByGoogleId(payload.sub)
+        if(user) {
+            const tokens = await this.createTokenPair(user);
+            return { user, ...tokens };
+        }
+
+        const emailExists = await this.userService.findByEmail(payload.email)
+        if(emailExists){
+            throw new ConflictException('An account with this email already exists. Please sign in using your original login method.')
+        }
+
+        user = new User()
+        user.googleId = payload.sub;
+        user.email = payload.email;
+        user.name = payload.name!;
+        user.provider = AuthProvider.GOOGLE;
+        user.isEmailVerified = true;
+        user.password = null
+
+        const savedUser = await this.userService.saveUser(user)
+        const tokens = await this.createTokenPair(savedUser)
+        return {
+            user,
+            ...tokens
+        }
+
     }
 
     async resendVerify(dto: ResendVerifyDTO){

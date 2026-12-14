@@ -14,7 +14,7 @@ const Onboarding = () => {
 
   
   return (
-    <SafeAreaView className="flex h-full items-center justify-between bg-white ">
+    <SafeAreaView className="flex h-full items-center justify-between bg-white pb-10 ">
     <TouchableOpacity onPress={() => router.replace('/(auth)/signup')}
       className="w-full flex justify-end items-end p-5">
         <Text className="text-black text-md font-JakartaBold">Skip</Text>
