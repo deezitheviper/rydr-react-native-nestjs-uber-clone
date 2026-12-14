@@ -42,6 +42,11 @@ export const signupSchema = z.object({
     path: ['confirmPassword']
 })
 
+export const forgotPasswordSchema = z.object({
+    email: z
+        .email()
+        .trim()
+})
 
 export const resetPassSchema = z.object({
     newPassword: z  
@@ -61,6 +66,9 @@ export const resetPassSchema = z.object({
     message: "Password don't match",
     path: ['confirmPasswordr']
 })
+
+
 export type SignupType = z.infer<typeof signupSchema>
 export type SigninType = z.infer<typeof signinSchema>
+export type ForgotPassType = z.infer<typeof forgotPasswordSchema>
 export type ResetPassType = z.infer<typeof resetPassSchema>

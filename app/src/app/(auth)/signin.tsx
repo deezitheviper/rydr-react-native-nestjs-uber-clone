@@ -7,7 +7,7 @@ import { signinSchema, SigninType } from '@/schema/auth.schema'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, router } from 'expo-router'
 import { Controller, useForm } from 'react-hook-form'
-import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Image } from 'react-native'
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Image, TouchableOpacity } from 'react-native'
 import { useMutation } from '@tanstack/react-query'
 import api from '@/services/api'
 import getErrorMessage from '@/utils/getErrorMessage'
@@ -102,6 +102,9 @@ const Signin = () => {
                     )}
                 />
 
+                    <TouchableOpacity className='items-end' onPress={() => router.push('/(auth)/forgot-password')}>
+                        <Text className='text-sm text-primary-500 font-JakartaMedium'>Forgot Password?</Text>
+                    </TouchableOpacity>
     
 
                 <CustomButton

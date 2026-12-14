@@ -4,7 +4,7 @@ export class ResetPasswordDTO{
         @IsEmail()
         email: string;
         
-        @Matches(/^\d{6}$/)
+        @Matches(/^\d{6}$/,{message: "Input only a 6 digit number"})
         code: string;
         
         @IsString()
