@@ -1,5 +1,5 @@
 import { icons, images } from "@/constants";
-import { View, Text, ScrollView, Image, KeyboardAvoidingView, Platform, TouchableWithoutFeedback } from "react-native";
+import { View, Text, ScrollView, Image, KeyboardAvoidingView, Platform } from "react-native";
 import {Controller, useForm} from 'react-hook-form'
 import { signupSchema, SignupType } from "@/schema/auth.schema";
 import {zodResolver} from '@hookform/resolvers/zod'
@@ -7,8 +7,13 @@ import FormInput from "@/components/forms/FormInput";
 import PasswordInput from "@/components/forms/PasswordInput";
 import CustomButton from "@/components/CustomButton";
 import { useMutation } from "@tanstack/react-query";
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import OAuth from "@/components/GAuth";
+import api from "@/services/api";
+import { useState } from "react";
+import getErrorMessage from "@/utils/getErrorMessage";
+import ErrorDialog from "@/components/ErrorDialog";
+
 
 
 const Signup = () => {
@@ -21,26 +26,33 @@ const Signup = () => {
             confirmPassword:""
         }
     })
+    const [error, setError] = useState({
+        visible:false,
+        message:""
+    })
 
     const mutation = useMutation({
         mutationFn: async (data:Partial<SignupType>) => {
-            console.log(data)
+            return api.post('auth/signup',data)
         }
     })
     const signup = async (data:SignupType) => {
         const {confirmPassword,...otherData} = data
         try {
-            await mutation.mutateAsync(otherData)
-        } catch (error) {
-            console.log(error)
+            const res = await mutation.mutateAsync(otherData)
+            router.push({pathname:'/(auth)/verify-email',params:{email:res.data.email}})
+        } catch (error:any) {
+            console.log(error.response,error.config)
+            const msg = getErrorMessage(error)
+            setError({visible:true,message:msg})
         }
     }
     return (
+        <>
         <KeyboardAvoidingView 
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
             >
-        <TouchableWithoutFeedback>
         <ScrollView 
         className="flex-1 bg-white"
         contentContainerClassName="pb-40"
@@ -104,7 +116,7 @@ const Signup = () => {
                             onChangeText={onChange}
                             onBlur={onBlur}
                             icon={icons.lock}
-                            error={errors.email?.message}
+                            error={errors.password?.message}
                             />
 
                     )}
@@ -137,6 +149,8 @@ const Signup = () => {
                 </View>
                 <OAuth/>
 
+
+
             <View className="w-full items-center mt-5">
                 <Link href="/(auth)/signin" className="text-lg  text-general-200 mt-10">
                     <Text >
@@ -148,8 +162,14 @@ const Signup = () => {
             </View>
 
         </ScrollView>
-        </TouchableWithoutFeedback>
+
                     </KeyboardAvoidingView>
+                    <ErrorDialog
+                        visible={error.visible}
+                        message={error.message}
+                        onClose={() => setError({visible:false,message:""})}
+                    />
+                    </>
     );
 };
 

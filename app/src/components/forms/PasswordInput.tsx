@@ -20,7 +20,7 @@ const PasswordInput = ({label,error,icon,...props}:PasswordInputProps) => {
         <TextInput
             {...props}
             secureTextEntry={!showPass}
-            className='bg-transparent p-4 '
+            className='bg-transparent p-4 w-full'
         />
    
    

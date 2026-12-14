@@ -1,5 +1,10 @@
 import { TouchableOpacityProps} from "react-native";
 
+declare interface User {
+    id: string
+    name: string;
+    email: string;
+  }
 declare interface Driver {
     driver_id: number;
     first_name: string;

@@ -104,10 +104,10 @@ const Signin = () => {
                 <OAuth/>
 
             <View className="w-full items-center mt-5">
-                <Link href="/(auth)/signup" className="text-lg  text-general-200 mt-10">
-                    <Text>
+                <Text  className="text-lg  text-general-200 mt-10">
                         Don&apos;t have an account?   
                     </Text>
+                <Link href="/(auth)/signup">
                     <Text className="text-primary-500 ml-4 ">{" "} Sign up</Text>
                 </Link>
                 </View>

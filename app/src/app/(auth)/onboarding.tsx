@@ -14,7 +14,7 @@ const Onboarding = () => {
 
   
   return (
-    <SafeAreaView className="flex h-full items-center justify-between bg-white">
+    <SafeAreaView className="flex h-full items-center justify-between bg-white ">
     <TouchableOpacity onPress={() => router.replace('/(auth)/signup')}
       className="w-full flex justify-end items-end p-5">
         <Text className="text-black text-md font-JakartaBold">Skip</Text>
@@ -43,9 +43,11 @@ const Onboarding = () => {
           </View>
         ))}
       </Swiper>
+      <View className="w-full px-5">
       <CustomButton title={lastSlide? "Get Started": "Next"}
       onPress={() => lastSlide? router.replace('/(auth)/signup'): swiperRef.current?.scrollBy(1)}
       className="w-11/12 mt-10 " />
+      </View>
     </SafeAreaView>
   );
 };

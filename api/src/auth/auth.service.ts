@@ -257,9 +257,9 @@ export class AuthService {
             const challenge = await challengeRepo
                     .createQueryBuilder('c')
                     .setLock('pessimistic_write')
-                    .where('userId = :userId', {userId})
-                    .andWhere('purpose = :purpose', {purpose})
-                    .andWhere('consumedAt IS NULL')
+                    .where('c.userId = :userId', {userId})
+                    .andWhere('c.purpose = :purpose', {purpose})
+                    .andWhere('c.consumedAt IS NULL')
                     .orderBy('c.createdAt', 'DESC')
                     .getOne()
             if(!challenge || challenge.expiresAt.getTime() < Date.now() || challenge.attempts > 5){
