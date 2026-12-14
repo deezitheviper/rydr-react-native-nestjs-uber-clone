@@ -107,7 +107,7 @@ export class AuthService {
     }
 
 
-    private async refresh(refreshToken:string){
+    async refresh(refreshToken:string){
         const tokenHash = this.hashRefreshToken(refreshToken)
         const storedToken = await this.refreshTokenRepo.findOneBy({tokenHash})
 
