@@ -26,7 +26,7 @@ export default function RootLayout() {
   }, [fontsLoaded]);
 
     useEffect(() => {
-    void fetchUser()
+     fetchUser()
   },[fetchUser])
 
   if (!fontsLoaded) return null;
