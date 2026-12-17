@@ -1,6 +1,21 @@
 import MapView, { PROVIDER_DEFAULT } from 'react-native-maps'
+import { useLocationStore } from '../../store/location.store'
+import { calculateRegion } from '@/libs/map'
 
 const Map = () => {
+    const userLatitude = useLocationStore(state => state.userLatitude)
+    const userLongitude = useLocationStore(state => state.userLongitude)
+    const destinationLatitude = useLocationStore(state => state.destinationLatitude)
+    const destinationLongitude = useLocationStore(state => state.userLongitude)
+
+    const region = calculateRegion({
+        userLatitude,
+        userLongitude,
+        destinationLatitude,
+        destinationLongitude
+})
+    
+
   return (
     <MapView
       provider={PROVIDER_DEFAULT}
@@ -11,12 +26,7 @@ const Map = () => {
         backgroundColor: '#ffffff',
       }}
       mapType="standard"
-      initialRegion={{
-        latitude: 37.78825,
-        longitude: -122.4324,
-        latitudeDelta: 0.0922,
-        longitudeDelta: 0.0421,
-      }}
+      initialRegion={region}
       showsPointsOfInterests={false}
       userInterfaceStyle='light'
     />

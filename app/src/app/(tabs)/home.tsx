@@ -3,8 +3,12 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import RideCard from '@/components/RideCard'
 import { icons, images } from '@/constants'
 import useAuthStore from '../../../store/auth.store'
-import GoogleTextInput from '@/components/GoogleTextInput'
+import SearchInput from '@/components/SearchInput'
 import Map from '@/components/Map'
+import { Ride } from '@/types/type'
+import { useLocationStore } from '../../../store/location.store'
+import { useEffect, useState } from 'react'
+import * as Location from 'expo-location'
 
 const rides: (Ride & { ride_id: string })[] = [
   {
@@ -92,6 +96,33 @@ const Home = () => {
   const loading = false
   const user = useAuthStore(state => state.user)
   const logout = useAuthStore(state => state.logout)
+  const setUserLocation = useLocationStore(state => state.setUserLocation)
+  const setDestinationLocation = useLocationStore(state => state.setDestinationLocation)
+
+  const [hasPermissions, setHasPermissions] = useState(false)
+
+  useEffect(() => {
+    const requestLocation = async () => {
+      let {status} = await Location.requestForegroundPermissionsAsync();
+      if(status !== 'granted'){
+        setHasPermissions(false)
+      }
+      let location = await Location.getCurrentPositionAsync()
+      const address = await Location.reverseGeocodeAsync({
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude
+      })
+      
+      setUserLocation({
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+        address: `${address[0].name}, ${address[0].region}`
+      })
+    }
+
+    void requestLocation()
+
+  }, [setUserLocation])
 
   return (
     <SafeAreaView className='flex-1 bg-general-500'>
@@ -137,7 +168,7 @@ const Home = () => {
             </TouchableOpacity>
           </View>
 
-          <GoogleTextInput icon={icons.search} 
+          <SearchInput icon={icons.search} 
             containerStyle='bg-white shadow-md shadow-neutral-300' 
           />
 
