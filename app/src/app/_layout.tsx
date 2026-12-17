@@ -8,6 +8,7 @@ import useAuthStore from "../../store/auth.store";
 
 export default function RootLayout() {
   const fetchUser = useAuthStore(state => state.fetchUser)
+  const loading = useAuthStore(state => state.loading)
 
   const [fontsLoaded] = useFonts({
     "Jakarta-Bold": require("../assets/fonts/PlusJakartaSans-Bold.ttf"),
@@ -29,7 +30,7 @@ export default function RootLayout() {
      fetchUser()
   },[fetchUser])
 
-  if (!fontsLoaded) return null;
+  if (!fontsLoaded || loading) return null;
 
   const queryClient =  new QueryClient();
 

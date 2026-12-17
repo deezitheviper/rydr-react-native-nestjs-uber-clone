@@ -37,8 +37,7 @@
         {
           "backgroundColor": "#ffffff",
           "image": "./src/assets/images/splash.png",
-          "resizeMode": "cover",
-          "enableFullScreenImage_legacy": true
+          "imageWidth": 76
         }
       ]
     ],

@@ -3,6 +3,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import RideCard from '@/components/RideCard'
 import { icons, images } from '@/constants'
 import useAuthStore from '../../../store/auth.store'
+import GoogleTextInput from '@/components/GoogleTextInput'
+import Map from '@/components/Map'
 
 const rides: (Ride & { ride_id: string })[] = [
   {
@@ -102,7 +104,6 @@ const Home = () => {
         contentContainerStyle={{
           flexGrow:1,
           paddingBottom:100,
-          paddingTop:10,
           gap:10
         }}
         ListEmptyComponent={() => (
@@ -122,8 +123,8 @@ const Home = () => {
         )}
         ListHeaderComponent={() => (
           <>
-          <View className='flex flex-row items-center justify-between my-10'>
-            <Text className='text-md capitalize font-JakartaBold my-10'>
+          <View className='flex flex-row items-center justify-between my-5' >
+            <Text className='text-md capitalize font-JakartaBold'>
               Welcome, {""} 
               {user?.name || user?.email.split('@')[0]} 👋
             </Text>
@@ -132,9 +133,24 @@ const Home = () => {
                 source={icons.out}
                 style={{ width: 22, height: 22 }}
                 resizeMode="contain"
-              />
+              /> 
             </TouchableOpacity>
           </View>
+
+          <GoogleTextInput icon={icons.search} 
+            containerStyle='bg-white shadow-md shadow-neutral-300' 
+          />
+
+          <Text className='text-xl font-JakartaBold mt-5 mb-3'>
+            Your Current Location
+          </Text>
+          <View className='flex flex-row items-center bg-transparent h-[300px]'>
+            <Map />
+          </View>
+
+          <Text className='text-xl font-JakartaBold mt-5 mb-3'>
+            Recent Rides
+          </Text>
           </>
         )}
       />
