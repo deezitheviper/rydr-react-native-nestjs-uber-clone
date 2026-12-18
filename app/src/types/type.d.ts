@@ -6,7 +6,7 @@ declare interface User {
     email: string;
   }
 declare interface Driver {
-    driver_id: number;
+    id: number;
     first_name: string;
     last_name: string;
     profile_image_url: string;
@@ -27,6 +27,7 @@ declare interface MarkerData {
     last_name: string;
     time?: number;
     price?: string;
+    id:number;
 }
 
 declare interface MapProps {

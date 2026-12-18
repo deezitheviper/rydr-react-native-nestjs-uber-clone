@@ -112,7 +112,6 @@ const Home = () => {
         latitude: location.coords.latitude,
         longitude: location.coords.longitude
       })
-      
       setUserLocation({
         latitude: location.coords.latitude,
         longitude: location.coords.longitude,
