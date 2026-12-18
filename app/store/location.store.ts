@@ -5,13 +5,23 @@ export const useLocationStore = create<LocationStore>((set) => ({
     userAddress:null,
     userLongitude:null,
     userLatitude:null,
+    userCountry:null,
+    userCountryCode:null,
+    userState:null,
     destinationAddress:null,
     destinationLatitude:null,
     destinationLongitude:null,
 
-    setUserLocation: ({latitude,longitude,address}:{
-        latitude:number,longitude:number,address:string
-    }) => set({userAddress:address,userLatitude:latitude,userLongitude:longitude})
+    setUserLocation: ({latitude,longitude,address,country,countryCode,state}:{
+        latitude:number,longitude:number,address:string,country:string,countryCode:string,state:string
+    }) => set({
+        userAddress:address,
+        userLatitude:latitude,
+        userLongitude:longitude,
+        userCountry:country,
+        userCountryCode:countryCode,
+        userState:state,
+    })
     ,
     setDestinationLocation: ({latitude,longitude,address}:{
         latitude:number,longitude:number,address:string

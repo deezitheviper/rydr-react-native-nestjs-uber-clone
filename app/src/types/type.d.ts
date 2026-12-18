@@ -1,4 +1,4 @@
-import { TouchableOpacityProps} from "react-native";
+import { ImageSourcePropType, TouchableOpacityProps} from "react-native";
 
 declare interface User {
     id: string
@@ -28,6 +28,20 @@ declare interface MarkerData {
     time?: number;
     price?: string;
     id:number;
+}
+
+declare interface LocationCoordinates {
+  latitude: number
+  longitude: number
+  address: string
+}
+
+declare interface LocationSuggestion {
+  id: string
+  name: string
+  address: string
+  latitude: number
+  longitude: number
 }
 
 declare interface MapProps {
@@ -69,7 +83,7 @@ declare interface ButtonProps extends TouchableOpacityProps {
 }
 
 declare interface GoogleInputProps {
-    icon?: string;
+    icon?: ImageSourcePropType;
     initialLocation?: string;
     containerStyle?: string;
     textInputBackgroundColor?: string;
@@ -98,6 +112,9 @@ declare interface LocationStore {
     userLatitude: number | null;
     userLongitude: number | null;
     userAddress: string | null;
+    userCountry: string | null;
+    userCountryCode: string | null;
+    userState: string | null;
     destinationLatitude: number | null;
     destinationLongitude: number | null;
     destinationAddress: string | null;
@@ -105,10 +122,16 @@ declare interface LocationStore {
                           latitude,
                           longitude,
                           address,
+                          country,
+                          countryCode,
+                          state,
                       }: {
         latitude: number;
         longitude: number;
         address: string;
+        country: string;
+        countryCode: string;
+        state: string;
     }) => void;
     setDestinationLocation: ({
                                  latitude,

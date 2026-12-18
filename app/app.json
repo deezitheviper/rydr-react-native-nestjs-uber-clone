@@ -26,6 +26,9 @@
     },
     "plugins": [
       "expo-router",
+       [
+        "@maplibre/maplibre-react-native"
+      ],
       [
         "@react-native-google-signin/google-signin",
         {

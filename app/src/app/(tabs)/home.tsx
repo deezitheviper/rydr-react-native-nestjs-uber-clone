@@ -98,8 +98,16 @@ const Home = () => {
   const logout = useAuthStore(state => state.logout)
   const setUserLocation = useLocationStore(state => state.setUserLocation)
   const setDestinationLocation = useLocationStore(state => state.setDestinationLocation)
+  const userLatitude = useLocationStore(state => state.userLatitude)
+  const userLongitude = useLocationStore(state => state.userLongitude)
+  const userCountryCode = useLocationStore(state => state.userCountryCode)
+  const userState = useLocationStore(state => state.userState)
 
   const [hasPermissions, setHasPermissions] = useState(false)
+
+  const handleDestinationPress = (location:{latitude:number;longitude:number; address:string}) => {
+    setDestinationLocation(location)
+  }
 
   useEffect(() => {
     const requestLocation = async () => {
@@ -112,10 +120,19 @@ const Home = () => {
         latitude: location.coords.latitude,
         longitude: location.coords.longitude
       })
+      const currentAddress = address[0]
+
+      if (!currentAddress?.country || !currentAddress.isoCountryCode || !currentAddress.region) {
+        throw new Error('Could not determine your country and state')
+      }
+
       setUserLocation({
         latitude: location.coords.latitude,
         longitude: location.coords.longitude,
-        address: `${address[0].name}, ${address[0].region}`
+        address: `${currentAddress.name}, ${currentAddress.region}`,
+        country: currentAddress.country,
+        countryCode: currentAddress.isoCountryCode,
+        state: currentAddress.region,
       })
     }
 
@@ -167,8 +184,13 @@ const Home = () => {
             </TouchableOpacity>
           </View>
 
-          <SearchInput icon={icons.search} 
+          <SearchInput 
+            handlePress={handleDestinationPress}
             containerStyle='bg-white shadow-md shadow-neutral-300' 
+            latitude={userLatitude ?? undefined}
+            longitude={userLongitude ?? undefined}
+            countryCode={userCountryCode ?? undefined}
+            state={userState ?? undefined}
           />
 
           <Text className='text-xl font-JakartaBold mt-5 mb-3'>

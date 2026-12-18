@@ -50,7 +50,7 @@ const Map = () => {
     const userLatitude = useLocationStore(state => state.userLatitude)
     const userLongitude = useLocationStore(state => state.userLongitude)
     const destinationLatitude = useLocationStore(state => state.destinationLatitude)
-    const destinationLongitude = useLocationStore(state => state.userLongitude)
+    const destinationLongitude = useLocationStore(state => state.destinationLongitude)
 
     const [selectedDriver, setSelectedDriver] = useState()
 
