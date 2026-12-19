@@ -26,7 +26,7 @@ declare interface MarkerData {
     first_name: string;
     last_name: string;
     time?: number;
-    price?: string;
+    price?: number;
     id:number;
 }
 

@@ -70,6 +70,9 @@ class EnvVariables{
 
     @IsString()
     RESEND_API_KEY: string;
+
+    @IsString()
+    STRIPE_SECRET_KEY: string;
 }
 
 export function validate(config: Record<string, unknown>){

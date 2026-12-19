@@ -12,7 +12,7 @@ const ConfirmRide = () => {
 
 
   return (
-    <RideLayout snapPoints={['65%', '85%']}>
+    <RideLayout title='Choose a Ride' snapPoints={['65%', '85%']}>
         <FlatList 
             data={drivers}
             renderItem={({item}) => 

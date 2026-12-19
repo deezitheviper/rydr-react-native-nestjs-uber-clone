@@ -10,6 +10,9 @@ import { typeOrmAsyncConfig } from './db/data-source';
 import { AuthModule } from './auth/auth.module';
 import { MailModule } from './mail/mail.module';
 import {BullModule} from "@nestjs/bullmq";
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './auth/jwt-auth.guard';
+import { PaymentModule } from './payment/payment.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -43,7 +46,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
                 removeOnComplete: true,                        // don't keep finished jobs
                 removeOnFail: { age: 3600 },                   // keep failures for 1 hour
     }})
-    })
+    }),
+    PaymentModule
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com
     // ObserveModule.forRoot({
@@ -53,6 +57,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // }),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService,{
+    provide: APP_GUARD,
+    useClass: JwtAuthGuard
+  }],
 })
 export class AppModule {}

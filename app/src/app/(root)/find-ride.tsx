@@ -19,7 +19,7 @@ const FindRide = () => {
 
   return (
  
-    <RideLayout title='Ride' snapPoints={["85%"]}>
+    <RideLayout title=' Find Ride' snapPoints={["85%"]}>
       <View className='my-3'>
         <Text className='text-lg font-JakartaSemiBold mb-3'>From</Text>
         <SearchInput
