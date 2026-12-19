@@ -40,21 +40,24 @@ export const searchLocations = async (
     const [longitude, latitude] = feature.geometry.coordinates
     const properties = feature.properties
 
+    const rawName = properties.name ?? ''
+    const isPlusCode = /^[A-Z0-9]{4,}\+[A-Z0-9]{2,}$/i.test(rawName)
+
     const address = [
-      properties.name,
-      properties.street,
-      properties.district,
-      properties.city || properties.locality,
-      properties.state,
-      properties.country,
+    isPlusCode ? null : rawName,
+    properties.street,
+    properties.district,
+    properties.city || properties.locality,
+    properties.state,
+    properties.country,
     ]
-      .filter(Boolean)
-      .filter((value, index, array) => array.indexOf(value) === index)
-      .join(', ')
+    .filter(Boolean)
+    .filter((value, index, array) => array.indexOf(value) === index)
+    .join(', ')
 
     return {
       id: `${properties.osm_type ?? 'place'}-${properties.osm_id ?? `${longitude}-${latitude}`}`,
-      name: properties.name || address,
+      name: isPlusCode ? address : rawName,
       address,
       latitude,
       longitude,

@@ -36,6 +36,12 @@ declare interface LocationCoordinates {
   address: string
 }
 
+declare interface UserLocationCoordinates extends LocationCoordinates {
+  country?: string
+  countryCode?: string
+  state?: string
+}
+
 declare interface LocationSuggestion {
   id: string
   name: string
@@ -118,21 +124,7 @@ declare interface LocationStore {
     destinationLatitude: number | null;
     destinationLongitude: number | null;
     destinationAddress: string | null;
-    setUserLocation: ({
-                          latitude,
-                          longitude,
-                          address,
-                          country,
-                          countryCode,
-                          state,
-                      }: {
-        latitude: number;
-        longitude: number;
-        address: string;
-        country: string;
-        countryCode: string;
-        state: string;
-    }) => void;
+    setUserLocation: (location: UserLocationCoordinates) => void;
     setDestinationLocation: ({
                                  latitude,
                                  longitude,

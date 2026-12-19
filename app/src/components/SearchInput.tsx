@@ -65,6 +65,7 @@ const SearchInput = ({
 
         if (active) setResults(locations)
       } catch (err) {
+        console.log(err)
         if (active) {
           setResults([])
           setError(true)

@@ -1,4 +1,9 @@
-import { DriverStore, LocationStore, MarkerData } from "@/types/type";
+import {
+    DriverStore,
+    LocationStore,
+    MarkerData,
+    UserLocationCoordinates,
+} from "@/types/type";
 import { create } from "zustand";
 
 export const useLocationStore = create<LocationStore>((set) => ({
@@ -12,16 +17,21 @@ export const useLocationStore = create<LocationStore>((set) => ({
     destinationLatitude:null,
     destinationLongitude:null,
 
-    setUserLocation: ({latitude,longitude,address,country,countryCode,state}:{
-        latitude:number,longitude:number,address:string,country:string,countryCode:string,state:string
-    }) => set({
-        userAddress:address,
-        userLatitude:latitude,
-        userLongitude:longitude,
-        userCountry:country,
-        userCountryCode:countryCode,
-        userState:state,
-    })
+    setUserLocation: ({
+        latitude,
+        longitude,
+        address,
+        country,
+        countryCode,
+        state,
+    }: UserLocationCoordinates) => set(current => ({
+        userAddress: address,
+        userLatitude: latitude,
+        userLongitude: longitude,
+        userCountry: country ?? current.userCountry,
+        userCountryCode: countryCode ?? current.userCountryCode,
+        userState: state ?? current.userState,
+    }))
     ,
     setDestinationLocation: ({latitude,longitude,address}:{
         latitude:number,longitude:number,address:string

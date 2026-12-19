@@ -9,6 +9,7 @@ import { Ride } from '@/types/type'
 import { useLocationStore } from '../../../store/location.store'
 import { useEffect, useState } from 'react'
 import * as Location from 'expo-location'
+import { router } from 'expo-router'
 
 const rides: (Ride & { ride_id: string })[] = [
   {
@@ -107,6 +108,7 @@ const Home = () => {
 
   const handleDestinationPress = (location:{latitude:number;longitude:number; address:string}) => {
     setDestinationLocation(location)
+    router.push('/(root)/find-ride')
   }
 
   useEffect(() => {
@@ -126,10 +128,13 @@ const Home = () => {
         throw new Error('Could not determine your country and state')
       }
 
+      
       setUserLocation({
         latitude: location.coords.latitude,
         longitude: location.coords.longitude,
-        address: `${currentAddress.name}, ${currentAddress.region}`,
+        address:
+          currentAddress.formattedAddress ??
+          `${currentAddress.name}, ${currentAddress.region}`,
         country: currentAddress.country,
         countryCode: currentAddress.isoCountryCode,
         state: currentAddress.region,

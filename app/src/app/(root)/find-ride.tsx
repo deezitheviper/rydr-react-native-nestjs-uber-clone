@@ -1,0 +1,50 @@
+import { View, Text } from 'react-native'
+import { useLocationStore } from '../../../store/location.store'
+import RideLayout from '@/components/RideLayout'
+import SearchInput from '@/components/SearchInput'
+import { icons } from '@/constants'
+import CustomButton from '@/components/CustomButton'
+import { router } from 'expo-router'
+
+
+const FindRide = () => {
+    const userAddress = useLocationStore(state => state.userAddress)
+    const destinationAddress = useLocationStore(state => state.destinationAddress)
+    const setUserLocation = useLocationStore(state => state.setUserLocation)
+    const setDestinationAddress = useLocationStore(state => state.setDestinationLocation)
+
+  return (
+ 
+    <RideLayout title='Ride'>
+      <View className='my-3'>
+        <Text className='text-lg font-JakartaSemiBold mb-3'>From</Text>
+        <SearchInput
+          icon={icons.target}
+          initialLocation={userAddress!}
+          containerStyle='bg-neutral-100'
+          textInputBackgroundColor='#f5f5f5'
+          handlePress={(location) => setUserLocation(location)}
+        />
+      </View>
+
+      <View className='my-3'>
+        <Text className='text-lg font-JakartaSemiBold mb-3'>To</Text>
+        <SearchInput
+          icon={icons.map}
+          initialLocation={destinationAddress!}
+          containerStyle='bg-neutral-100'
+          textInputBackgroundColor='transparent'
+          handlePress={(location) => setDestinationAddress(location)}
+        />
+      </View>
+
+      <CustomButton title='Find Now' onPress={() => router.push('/(root)/find-ride')}
+      className='mt-5'
+      />
+    
+    </RideLayout>
+
+  )
+}
+
+export default FindRide
