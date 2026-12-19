@@ -36,6 +36,9 @@ export class User {
     @Column({ type: 'varchar',nullable: true})
     password: string|null;
 
+    @Column({type:"varchar", nullable:true})
+    stripeCustomerId: string|null;
+
     @OneToMany(() => RefreshToken, token => token.user)
     refreshTokens: RefreshToken[];
 

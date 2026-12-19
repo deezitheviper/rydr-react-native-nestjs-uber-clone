@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Req } from '@nestjs/common';
 import { PaymentService } from './payment.service';
 
 @Controller('payment')
@@ -8,8 +8,8 @@ export class PaymentController {
     ){}
 
     @Post('initialize')
-    bookRide(@Body('price') price:number){ 
-        return this.paymentService.bookRide(price)
+    bookRide(@Body('price') price:number, @Req() req:any){ 
+        return this.paymentService.bookRide(price, req.user.id)
     }
 }
 

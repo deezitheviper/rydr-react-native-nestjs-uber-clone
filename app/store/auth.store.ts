@@ -33,7 +33,7 @@ const useAuthStore = create<AuthState>((set) => ({
             const [accessToken, refreshToken] = await Promise.all([
                 getAccessToken(),getRefreshToken()
             ])
-           
+          
             if(!accessToken && !refreshToken){
                 set({user:null, isAuthenticated:false})
                 return
