@@ -6,7 +6,7 @@ import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Map from './Map';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet'
 
-const RideLayout = ({title,children}:{title?:string;children:ReactNode}) => {
+const RideLayout = ({title,children, snapPoints}:{title?:string;snapPoints:string[];children:ReactNode}) => {
   const bottomSheetRef = useRef<BottomSheet>(null)
   return (
     <GestureHandlerRootView>
@@ -23,7 +23,7 @@ const RideLayout = ({title,children}:{title?:string;children:ReactNode}) => {
         <Map
         />
       </View>
-      <BottomSheet ref={bottomSheetRef} snapPoints={["40%","85%"]}>
+      <BottomSheet ref={bottomSheetRef}  snapPoints={snapPoints || ["40%","85%"]}>
         <BottomSheetScrollView style={{flex:1, padding:20}}>
           {children}
         </BottomSheetScrollView>

@@ -1,11 +1,11 @@
 import MapView, { Marker, PROVIDER_DEFAULT } from 'react-native-maps'
-import { useLocationStore } from '../../store/location.store'
+import { useDriverStore, useLocationStore } from '../../store/location.store'
 import { calculateRegion, generateMarkersFromData } from '@/libs/map'
-import {  useMemo, useState } from 'react'
+import {  useEffect, useMemo } from 'react'
 import { MarkerData } from '@/types/type'
 import { icons } from '@/constants'
 
-const drivers = [
+export const drivers = [
     {
         "id": 1,
         "first_name": "James",
@@ -51,16 +51,21 @@ const Map = () => {
     const userLongitude = useLocationStore(state => state.userLongitude)
     const destinationLatitude = useLocationStore(state => state.destinationLatitude)
     const destinationLongitude = useLocationStore(state => state.destinationLongitude)
+    const selectedDriver = useDriverStore(state => state.selectedDriver)
+    const setDrivers = useDriverStore(state => state.setDrivers)
 
-    const [selectedDriver, setSelectedDriver] = useState()
 
     const region = calculateRegion({
         userLatitude,
         userLongitude,
         destinationLatitude,
         destinationLongitude
-})
+    })
     
+    useEffect(()=> {
+      setDrivers(drivers)
+    },[])
+
   const markers:MarkerData[] = useMemo(() => {
     if (!userLatitude || !userLongitude) return []
 
@@ -70,6 +75,7 @@ const Map = () => {
       userLongitude,
     })
   }, [userLatitude, userLongitude])
+
 
   return (
     <MapView
@@ -90,8 +96,8 @@ const Map = () => {
         <Marker
           key={marker.id}
           coordinate={{
-            latitude: marker.latitude,
-            longitude: marker.longitude
+            latitude: marker.latitude!,
+            longitude: marker.longitude!
           }}
           title={marker.title}
           image={selectedDriver === marker.id? icons.selectedMarker : icons.marker}

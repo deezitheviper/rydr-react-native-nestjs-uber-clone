@@ -41,8 +41,9 @@ const SearchInput = ({
   const [results, setResults] = useState<LocationSuggestion[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
+  const [selectedAddress, setSelectedAddress] = useState<string | null>(null)
   const shouldSearch = query.trim().length >= 3
-  const canSearch = shouldSearch && Boolean(countryCode && state)
+  const canSearch = shouldSearch && query.trim() !== selectedAddress
 
   useEffect(() => {
     if (!canSearch) return
@@ -64,8 +65,9 @@ const SearchInput = ({
         )
 
         if (active) setResults(locations)
+          
       } catch (err) {
-        console.log(err)
+    
         if (active) {
           setResults([])
           setError(true)
@@ -82,6 +84,7 @@ const SearchInput = ({
   }, [query, latitude, longitude, countryCode, state, canSearch])
 
   const selectLocation = (location: LocationSuggestion) => {
+    setSelectedAddress(location.address)
     setQuery(location.address)
     setResults([])
 
@@ -110,7 +113,10 @@ const SearchInput = ({
 
         <TextInput
           value={query}
-          onChangeText={setQuery}
+          onChangeText={text => {
+            setSelectedAddress(null)
+            setQuery(text)
+          }}
           placeholder={initialLocation || 'Search destination'}
           placeholderTextColor="gray"
           className="ml-3 flex-1 text-base font-semibold"

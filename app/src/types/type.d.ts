@@ -16,9 +16,9 @@ declare interface Driver {
 }
 
 declare interface MarkerData {
-    latitude: number;
-    longitude: number;
-    title: string;
+    latitude?: number;
+    longitude?: number;
+    title?: string;
     profile_image_url: string;
     car_image_url: string;
     car_seats: number;
