@@ -1,7 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Stripe from 'stripe';
 import { UserService } from '../user/user.service';
+import { PayRideDTO } from './dto/pay-ride.dto';
 
 @Injectable()
 export class PaymentService {
@@ -14,7 +15,9 @@ export class PaymentService {
         this.stripe = new Stripe(secretKey);
     }
 
-    async bookRide(price: number, userId: string) {
+    async bookRide(price: number, userId: string):Promise<{paymentIntent:string|null;
+        customer:string; paymentMethod:string|Stripe.PaymentMethod | null; customerSessionClientSecret:string
+    }> {
         const numericPrice = Number(price);
 
         if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
@@ -84,7 +87,11 @@ export class PaymentService {
             paymentIntent: paymentIntent.client_secret,
             customerSessionClientSecret: customerSession.client_secret,
             customer: customer.id,
+            paymentMethod: paymentIntent.payment_method
         }
 
     }
+
+
+
 }

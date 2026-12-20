@@ -11,7 +11,7 @@ const Payment = ({price}:{price:number}) => {
 
     const fetchPaymentSheetParams = async () => {
         const response = await api.post('/payment/initialize',{price})
-        const { paymentIntent, customerSessionClientSecret, customer } = await response.data;
+        const { paymentIntent, customerSessionClientSecret, customer } = response.data;
 
         return {
         paymentIntent,
@@ -20,35 +20,41 @@ const Payment = ({price}:{price:number}) => {
         };
   };
 const openPaymentSheet = async () => {
-  setLoading(true)
+  setLoading(true);
 
-      const {
+  try {
+    const {
       paymentIntent,
       customerSessionClientSecret,
       customer,
     } = await fetchPaymentSheetParams();
 
-  const { error: initError } = await initPaymentSheet({
-    merchantDisplayName: 'Rydr, Inc.',
-    paymentIntentClientSecret: paymentIntent,
-    customerSessionClientSecret,
-    customerId: customer,
-    allowsDelayedPaymentMethods: true,
-  })
+    const { error: initError } = await initPaymentSheet({
+      merchantDisplayName: 'Rydr, Inc.',
+      paymentIntentClientSecret: paymentIntent,
+      customerSessionClientSecret,
+      customerId: customer,
+      allowsDelayedPaymentMethods: true,
+    });
 
-  if (initError) {
-    setLoading(false)
-    console.error(initError)
-    return
+    if (initError) {
+      console.error(initError);
+      return;
+    }
+
+    const { error: presentError } = await presentPaymentSheet();
+
+    if (presentError) {
+      console.error(presentError);
+      return;
+    }
+
+    console.log('Payment successful');
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setLoading(false);
   }
-
-  const { error: presentError } = await presentPaymentSheet()
-
-  if (presentError) {
-    console.error(presentError)
-  }
-
-  setLoading(false)
 }
 
 
