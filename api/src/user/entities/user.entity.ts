@@ -1,6 +1,7 @@
 import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { RefreshToken } from "../../auth/entities/refresh-token.entity";
 import { EmailVerificationChallenge } from "../../auth/entities/email-verification-challenge.entity";
+import { Ride } from "../../ride/entities/ride.entity";
 
 
 export enum AuthProvider {
@@ -44,6 +45,9 @@ export class User {
 
     @OneToMany(() => EmailVerificationChallenge, challenge => challenge.user)
     verificationChallenges: EmailVerificationChallenge[];
+
+    @OneToMany(()=>Ride, ride => ride.user)
+    rides: Ride[];
 
     @CreateDateColumn()
     createdAt: string;

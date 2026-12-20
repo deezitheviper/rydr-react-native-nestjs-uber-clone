@@ -13,6 +13,8 @@ import {BullModule} from "@nestjs/bullmq";
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
 import { PaymentModule } from './payment/payment.module';
+import { DriverModule } from './driver/driver.module';
+import { RideModule } from './ride/ride.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -47,7 +49,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
                 removeOnFail: { age: 3600 },                   // keep failures for 1 hour
     }})
     }),
-    PaymentModule
+    PaymentModule,
+    DriverModule,
+    RideModule
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com
     // ObserveModule.forRoot({

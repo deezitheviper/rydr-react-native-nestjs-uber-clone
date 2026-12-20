@@ -5,6 +5,8 @@ import { DataSource, DataSourceOptions } from 'typeorm'
 import { User } from '../user/entities/user.entity'
 import { RefreshToken } from '../auth/entities/refresh-token.entity'
 import { EmailVerificationChallenge } from '../auth/entities/email-verification-challenge.entity'
+import { Driver } from '../driver/entities/driver.entity'
+import { Ride } from '../ride/entities/ride.entity'
 
 dotenv.config()
 
@@ -33,7 +35,7 @@ export const dataSourceOptions: DataSourceOptions = {
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     entities: [
-        User,RefreshToken,EmailVerificationChallenge
+        User,RefreshToken,EmailVerificationChallenge,Driver,Ride
     ],
     synchronize: false,
     migrations: ['dist/db/migrations/*.js']
