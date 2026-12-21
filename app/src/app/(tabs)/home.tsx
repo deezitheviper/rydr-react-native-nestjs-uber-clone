@@ -128,7 +128,7 @@ const Home = () => {
         throw new Error('Could not determine your country and state')
       }
 
-      
+
       setUserLocation({
         latitude: location.coords.latitude,
         longitude: location.coords.longitude,

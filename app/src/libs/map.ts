@@ -1,6 +1,39 @@
 import {Driver, MarkerData} from "@/types/type";
 
-const directionsAPI = process.env.EXPO_PUBLIC_GOOGLE_API_KEY;
+const OSRM_ROUTING_URL = 'https://router.project-osrm.org/route/v1/driving';
+
+interface OsrmRouteResponse {
+    code: string;
+    routes?: Array<{
+        duration?: number;
+    }>;
+}
+
+const getRouteDurationSeconds = async (
+    startLongitude: number,
+    startLatitude: number,
+    endLongitude: number,
+    endLatitude: number,
+) => {
+    const coordinates = `${startLongitude},${startLatitude};${endLongitude},${endLatitude}`;
+    const response = await fetch(
+        `${OSRM_ROUTING_URL}/${coordinates}?overview=false&steps=false`,
+    );
+
+    if (!response.ok) {
+        throw new Error(`OSRM routing failed with status ${response.status}`);
+    }
+
+    const data = await response.json() as OsrmRouteResponse;
+    const duration = data.routes?.[0]?.duration;
+
+    if (data.code !== 'Ok' || typeof duration !== 'number') {
+        throw new Error('OSRM routing returned an invalid route');
+    }
+
+    return duration;
+};
+
 
 export const generateMarkersFromData = ({
                                             data,
@@ -19,7 +52,7 @@ export const generateMarkersFromData = ({
             ...driver,
             latitude: userLatitude + latOffset,
             longitude: userLongitude + lngOffset,
-            title: `${driver.first_name} ${driver.last_name}`,
+            title: `${driver.firstName} ${driver.lastName}`,
         };
     });
 };
@@ -93,29 +126,46 @@ export const calculateDriverTimes = async ({
     )
         return;
 
-    try {
-        const timesPromises = markers.map(async (marker) => {
-            const responseToUser = await fetch(
-                `https://maps.googleapis.com/maps/api/directions/json?origin=${marker.latitude},${marker.longitude}&destination=${userLatitude},${userLongitude}&key=${directionsAPI}`,
-            );
-            const dataToUser = await responseToUser.json();
-            const timeToUser = dataToUser.routes[0].legs[0].duration.value; // Time in seconds
+        //         const timesPromises = markers.map(async (marker) => {
+        //     const responseToUser = await fetch(
+        //         `https://maps.googleapis.com/maps/api/directions/json?origin=${marker.latitude},${marker.longitude}&destination=${userLatitude},${userLongitude}&key=${directionsAPI}`,
+        //     );
+        //     const dataToUser = await responseToUser.json();
+        //     const timeToUser = dataToUser.routes[0].legs[0].duration.value; // Time in seconds
 
-            const responseToDestination = await fetch(
-                `https://maps.googleapis.com/maps/api/directions/json?origin=${userLatitude},${userLongitude}&destination=${destinationLatitude},${destinationLongitude}&key=${directionsAPI}`,
-            );
-            const dataToDestination = await responseToDestination.json();
-            const timeToDestination =
-                dataToDestination.routes[0].legs[0].duration.value; // Time in seconds
+        //     const responseToDestination = await fetch(
+        //         `https://maps.googleapis.com/maps/api/directions/json?origin=${userLatitude},${userLongitude}&destination=${destinationLatitude},${destinationLongitude}&key=${directionsAPI}`,
+        //     );
+        //     const dataToDestination = await responseToDestination.json();
+        //     const timeToDestination =
+        //         dataToDestination.routes[0].legs[0].duration.value; // Time in seconds
 
-            const totalTime = (timeToUser + timeToDestination) / 60; // Total time in minutes
-            const price = (totalTime * 0.5).toFixed(2); // Calculate price based on time
+        //     const totalTime = (timeToUser + timeToDestination) / 60; // Total time in minutes
+        //     const price = (totalTime * 0.5).toFixed(2); // Calculate price based on time
 
-            return {...marker, time: totalTime, price};
-        });
+        //     return {...marker, time: totalTime, price};
+        // });
 
-        return await Promise.all(timesPromises);
-    } catch (error) {
-        console.error("Error calculating driver times:", error);
-    }
+    const timesPromises = markers.map(async (marker) => {
+        const timeToUser = await getRouteDurationSeconds(
+            marker.longitude!,
+            marker.latitude!,
+            userLongitude,
+            userLatitude,
+        );
+
+        const timeToDestination = await getRouteDurationSeconds(
+            userLongitude,
+            userLatitude,
+            destinationLongitude,
+            destinationLatitude,
+        );
+
+        const totalTime = (timeToUser + timeToDestination) / 60;
+        const price = Number((totalTime * 0.5).toFixed(2));
+
+        return {...marker, time: totalTime, price};
+    });
+
+    return await Promise.all(timesPromises);
 };

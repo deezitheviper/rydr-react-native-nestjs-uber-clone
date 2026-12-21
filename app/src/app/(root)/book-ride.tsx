@@ -4,6 +4,7 @@ import { icons } from '@/constants'
 import { useDriverStore, useLocationStore } from '../../../store/location.store'
 import { StripeProvider } from '@stripe/stripe-react-native';
 import Payment from '@/components/Payment'
+import { formatTime } from '@/utils/helper';
 
 const BookRide = () => {
     const userAddress = useLocationStore(state => state.userAddress)
@@ -12,7 +13,7 @@ const BookRide = () => {
     const drivers = useDriverStore(state => state.drivers)
     const selectedDriver = useDriverStore(state => state.selectedDriver)
 
-    const driver = drivers.filter( driver => selectedDriver === +driver.id)[0]
+    const driver = drivers.filter( driver => selectedDriver === driver.id)[0]
 
   return (
     <StripeProvider
@@ -23,9 +24,9 @@ const BookRide = () => {
     <RideLayout title='Choose a Rider' snapPoints={['65%','85%']}>
         <Text className='text-xl font-JakartaBold text-left'>Ride Information</Text>
         <View className='flex flex-col items-center justify-center mt-10 w-full'>
-            <Image source={{uri:driver.profile_image_url}} className='size-24 rounded-full' />
+            <Image source={{uri:driver.profileImageUrl}} className='size-24 rounded-full' />
             <View className='flex flex-row items-center justify-center mt-2 gap-2'>
-                <Text className='text-lg font-JakartaBold'>{driver.first_name}</Text>
+                <Text className='text-lg font-JakartaBold'>{driver.firstName}</Text>
                 <View className='flex flex-row items-center justify-center'>
                     <Image source={icons.star} className='w-5 h-5' />
                      <Text className='text-lg font-JakartaMedium'>4</Text>
@@ -44,10 +45,10 @@ const BookRide = () => {
 
                 <View className='flex flex-row items-center justify-between w-full'>
                     <Text className='text-lg font-JakartaSemiBold '>
-                        Pickup Price
+                        Pickup Time
                     </Text>
                     <Text className='text-lg font-JakartaBold '>
-                        10 Min
+                        {formatTime(parseInt(`${driver.time}`))}
                     </Text>
                 </View>
 

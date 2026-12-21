@@ -10,6 +10,8 @@ const ConfirmRide = () => {
     const setDriver = useDriverStore(state => state.setSelectedDriver)
     const selectedDriver = useDriverStore(state => state.selectedDriver)
 
+    
+
 
   return (
     <RideLayout title='Choose a Ride' snapPoints={['65%', '85%']}>
@@ -18,7 +20,7 @@ const ConfirmRide = () => {
             renderItem={({item}) => 
             <DriverCard item={item}
              selected={selectedDriver!} 
-             setSelected={() => setDriver(Number(item.id!))} 
+             setSelected={() => setDriver(item.id!)} 
              />}
             ListFooterComponent={() => (
                 <View className="mx-5 mt-10">

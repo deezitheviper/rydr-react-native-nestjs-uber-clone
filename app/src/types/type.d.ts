@@ -6,12 +6,12 @@ declare interface User {
     email: string;
   }
 declare interface Driver {
-    id: number;
-    first_name: string;
-    last_name: string;
-    profile_image_url: string;
-    car_image_url: string;
-    car_seats: number;
+    id: string;
+    firstName: string;
+    lastName: string;
+    profileImageUrl: string;
+    carImageUrl: string;
+    carSeats: number;
     rating: number;
 }
 
@@ -19,15 +19,15 @@ declare interface MarkerData {
     latitude?: number;
     longitude?: number;
     title?: string;
-    profile_image_url: string;
-    car_image_url: string;
-    car_seats: number;
+    profileImageUrl: string;
+    carImageUrl: string;
+    carSeats: number;
     rating: number;
-    first_name: string;
-    last_name: string;
+    firstName: string;
+    lastName: string;
     time?: number;
     price?: number;
-    id:number;
+    id:string;
 }
 
 declare interface LocationCoordinates {
@@ -138,14 +138,14 @@ declare interface LocationStore {
 
 declare interface DriverStore {
     drivers: MarkerData[];
-    selectedDriver: number | null;
-    setSelectedDriver: (driverId: number) => void;
+    selectedDriver: string | null;
+    setSelectedDriver: (driverId: string) => void;
     setDrivers: (drivers: MarkerData[]) => void;
     clearSelectedDriver: () => void;
 }
 
 declare interface DriverCardProps {
     item: MarkerData;
-    selected: number;
+    selected: string;
     setSelected: () => void;
 }

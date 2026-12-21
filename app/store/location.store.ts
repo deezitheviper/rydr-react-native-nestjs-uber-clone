@@ -41,7 +41,7 @@ export const useLocationStore = create<LocationStore>((set) => ({
 export const useDriverStore = create<DriverStore>((set) => ({
     drivers: [] as MarkerData[],
     selectedDriver: null,
-    setSelectedDriver: (id:number) => set({selectedDriver:id}),
+    setSelectedDriver: (id:string) => set({selectedDriver:id}),
     setDrivers: (drivers:MarkerData[]) => set({drivers}),
     clearSelectedDriver: () => set({selectedDriver:null})
 }))
