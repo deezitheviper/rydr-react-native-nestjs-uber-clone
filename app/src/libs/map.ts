@@ -4,12 +4,20 @@ const OSRM_ROUTING_URL = 'https://router.project-osrm.org/route/v1/driving';
 
 interface OsrmRouteResponse {
     code: string;
-    routes?: Array<{
+    routes?: {
         duration?: number;
-    }>;
+        geometry?: {
+            coordinates?: number[][];
+        };
+    }[];
 }
 
-const getRouteDurationSeconds = async (
+export interface RouteCoordinate {
+    latitude: number;
+    longitude: number;
+}
+
+const getOsrmRoute = async (
     startLongitude: number,
     startLatitude: number,
     endLongitude: number,
@@ -17,7 +25,7 @@ const getRouteDurationSeconds = async (
 ) => {
     const coordinates = `${startLongitude},${startLatitude};${endLongitude},${endLatitude}`;
     const response = await fetch(
-        `${OSRM_ROUTING_URL}/${coordinates}?overview=false&steps=false`,
+        `${OSRM_ROUTING_URL}/${coordinates}?overview=full&steps=false&geometries=geojson`,
     );
 
     if (!response.ok) {
@@ -25,13 +33,66 @@ const getRouteDurationSeconds = async (
     }
 
     const data = await response.json() as OsrmRouteResponse;
-    const duration = data.routes?.[0]?.duration;
 
-    if (data.code !== 'Ok' || typeof duration !== 'number') {
+    if (data.code !== 'Ok' || !data.routes?.[0]) {
         throw new Error('OSRM routing returned an invalid route');
     }
 
-    return duration;
+    return data.routes[0];
+};
+
+const getRouteDurationSeconds = async (
+    startLongitude: number,
+    startLatitude: number,
+    endLongitude: number,
+    endLatitude: number,
+) => {
+    const route = await getOsrmRoute(
+        startLongitude,
+        startLatitude,
+        endLongitude,
+        endLatitude,
+    );
+
+    if (typeof route.duration !== 'number') {
+        throw new Error('OSRM routing returned an invalid duration');
+    }
+
+    return route.duration;
+};
+
+export const getRouteCoordinates = async (
+    startLongitude: number,
+    startLatitude: number,
+    endLongitude: number,
+    endLatitude: number,
+): Promise<RouteCoordinate[]> => {
+    const route = await getOsrmRoute(
+        startLongitude,
+        startLatitude,
+        endLongitude,
+        endLatitude,
+    );
+    const coordinates = route.geometry?.coordinates;
+
+    if (
+        !Array.isArray(coordinates) ||
+        coordinates.length < 2 ||
+        coordinates.some(
+            coordinate =>
+                !Array.isArray(coordinate) ||
+                coordinate.length < 2 ||
+                typeof coordinate[0] !== 'number' ||
+                typeof coordinate[1] !== 'number',
+        )
+    ) {
+        throw new Error('OSRM routing returned invalid route geometry');
+    }
+
+    return coordinates.map(([longitude, latitude]) => ({
+        latitude,
+        longitude,
+    }));
 };
 
 

@@ -3,6 +3,7 @@ import {create} from 'zustand';
 import api, { setAuthExpiredHandler } from '@/services/api'
 import { clearTokens, getAccessToken, getRefreshToken } from "@/libs/auth-storage";
 import getErrorMessage from "@/utils/getErrorMessage";
+import { isAxiosError } from "axios";
 
 interface AuthState{
     isAuthenticated: boolean;
@@ -40,7 +41,12 @@ const useAuthStore = create<AuthState>((set) => ({
             }
             const res = await api.get('auth/profile')
             set({user:res.data,isAuthenticated:true})
-        } catch (error) {
+        } catch (error: unknown) {
+            if (isAxiosError(error)) {
+                console.log(error.response?.status, error.response?.data)
+            } else {
+                console.log(error)
+            }
             console.log(getErrorMessage(error))
             set({user:null, isAuthenticated:false})
         }finally{

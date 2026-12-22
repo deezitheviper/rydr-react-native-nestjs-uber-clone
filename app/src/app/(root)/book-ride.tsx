@@ -21,7 +21,7 @@ const BookRide = () => {
       merchantIdentifier="merchant.identifier" // required for Apple Pay
       urlScheme="rydr" // required for 3D Secure and bank redirects
     >
-    <RideLayout title='Choose a Rider' snapPoints={['65%','85%']}>
+    <RideLayout title='Choose a Rider' snapPoints={['45%','85%']}>
         <Text className='text-xl font-JakartaBold text-left'>Ride Information</Text>
         <View className='flex flex-col items-center justify-center mt-10 w-full'>
             <Image source={{uri:driver.profileImageUrl}} className='size-24 rounded-full' />
@@ -76,7 +76,7 @@ const BookRide = () => {
 
            
         </View>
-        <Payment price={driver.price!}/>
+        <Payment price={driver.price!} rideTime={driver.time!} driverId={driver.id} farePrice={driver.price!} />
     </RideLayout>
     </StripeProvider>
   )

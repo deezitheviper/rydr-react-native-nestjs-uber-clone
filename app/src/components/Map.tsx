@@ -1,7 +1,13 @@
-import MapView, { Marker, PROVIDER_DEFAULT } from 'react-native-maps'
+import MapView, { Marker, Polyline, PROVIDER_DEFAULT } from 'react-native-maps'
 import { useDriverStore, useLocationStore } from '../../store/location.store'
-import { calculateDriverTimes, calculateRegion, generateMarkersFromData } from '@/libs/map'
-import {  useEffect, useMemo } from 'react'
+import {
+    calculateDriverTimes,
+    calculateRegion,
+    generateMarkersFromData,
+    getRouteCoordinates,
+} from '@/libs/map'
+import type { RouteCoordinate } from '@/libs/map'
+import { useEffect, useMemo, useState } from 'react'
 import { MarkerData } from '@/types/type'
 import { icons } from '@/constants'
 import { useQuery } from '@tanstack/react-query'
@@ -12,6 +18,10 @@ import { ActivityIndicator, View } from 'react-native'
 
 
 const Map = () => {
+    const [route, setRoute] = useState<{
+      key: string
+      coordinates: RouteCoordinate[]
+    } | null>(null)
     const userLatitude = useLocationStore(state => state.userLatitude)
     const userLongitude = useLocationStore(state => state.userLongitude)
     const destinationLatitude = useLocationStore(state => state.destinationLatitude)
@@ -31,6 +41,10 @@ const Map = () => {
         destinationLatitude,
         destinationLongitude
     })
+    const routeKey =
+      userLatitude && userLongitude && destinationLatitude && destinationLongitude
+        ? `${userLatitude},${userLongitude}:${destinationLatitude},${destinationLongitude}`
+        : null
     
     // useEffect(()=> {
     //   setDrivers(drivers)
@@ -61,7 +75,40 @@ const Map = () => {
           setDrivers(drivers as unknown as MarkerData[])
         })
     }
-  },[])
+  },[destinationLatitude, destinationLongitude, markers, setDrivers, userLatitude, userLongitude])
+
+  useEffect(() => {
+    if (
+      !userLatitude ||
+      !userLongitude ||
+      !destinationLatitude ||
+      !destinationLongitude
+    ) {
+      return
+    }
+
+    let active = true
+
+    getRouteCoordinates(
+      userLongitude,
+      userLatitude,
+      destinationLongitude,
+      destinationLatitude,
+    )
+      .then(coordinates => {
+        if (active) setRoute({ key: routeKey!, coordinates })
+      })
+      .catch(error => {
+        if (active) {
+          setRoute(null)
+          console.error('Unable to load route directions', error)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [destinationLatitude, destinationLongitude, routeKey, userLatitude, userLongitude])
 
 
   if(isPending || !userLatitude || !userLongitude ){
@@ -98,6 +145,28 @@ const Map = () => {
           image={selectedDriver === marker.id? icons.selectedMarker : icons.marker}
         />
       ))}
+
+      {destinationLatitude && destinationLongitude && (
+        <>
+        <Marker
+          key="destination"
+          coordinate={{
+            latitude:destinationLatitude,
+            longitude:destinationLongitude
+          }}
+          title='Destination'
+          image={icons.pin}
+        />
+        </>
+      )}
+
+      {route?.key === routeKey && route.coordinates.length > 1 && (
+        <Polyline
+          coordinates={route.coordinates}
+          strokeColor="#2F80ED"
+          strokeWidth={5}
+        />
+      )}
 
     </MapView>
   )

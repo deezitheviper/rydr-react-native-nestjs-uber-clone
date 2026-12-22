@@ -2,14 +2,17 @@ import { BadRequestException, Injectable, InternalServerErrorException, NotFound
 import { ConfigService } from '@nestjs/config';
 import Stripe from 'stripe';
 import { UserService } from '../user/user.service';
-import { PayRideDTO } from './dto/pay-ride.dto';
+import { CreateRideDto } from '../ride/dto/create-ride.dto';
+import { RideService } from '../ride/ride.service';
+
 
 @Injectable()
 export class PaymentService {
     private readonly stripe: Stripe;
 
     constructor(config: ConfigService,
-        private userService:UserService
+        private userService:UserService,
+        private rideService:RideService
     ) {
         const secretKey = config.getOrThrow<string>('STRIPE_SECRET_KEY');
         this.stripe = new Stripe(secretKey);
@@ -93,5 +96,8 @@ export class PaymentService {
     }
 
 
+    async payRide(dto:CreateRideDto,userId:string){
+        return this.rideService.create(dto,userId)
+    }
 
 }

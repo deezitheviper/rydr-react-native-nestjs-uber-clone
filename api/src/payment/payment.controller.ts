@@ -1,6 +1,6 @@
 import { Body, Controller, Post, Req } from '@nestjs/common';
 import { PaymentService } from './payment.service';
-import { PayRideDTO } from './dto/pay-ride.dto';
+import { CreateRideDto } from '../ride/dto/create-ride.dto';
 
 @Controller('payment')
 export class PaymentController {
@@ -13,6 +13,10 @@ export class PaymentController {
         return this.paymentService.bookRide(price, req.user.id)
     }
 
+    @Post('pay-ride')
+    payRide(@Body() dto:CreateRideDto, @Req() req:any){
+        return this.paymentService.payRide(dto,req.user.id)
+    }
 
 }
 

@@ -10,5 +10,6 @@ import { DriverModule } from '../driver/driver.module';
   imports:[TypeOrmModule.forFeature([Ride]), UserModule,DriverModule],
   controllers: [RideController],
   providers: [RideService],
+  exports:[RideService]
 })
 export class RideModule {}
